@@ -1,0 +1,713 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Economic Sectors Quiz Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+  <!-- 1. Tipografía Amable (Google Fonts) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- 2. Tailwind CSS (Para diseño rápido y vistoso) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- 3. Canvas Confetti (Para efectos de celebración) -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+
+  <!-- Configuración de colores personalizados -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              light: '#6366f1', // Indigo
+              DEFAULT: '#4f46e5',
+              dark: '#4338ca',
+            },
+            accent: '#f43f5e', // Rose
+          }
+        }
+      }
+    }
+  </script>
+
+
+  <style>
+    /* Animaciones y Efectos Personalizados */
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+
+    /* Efecto Cristal (Glassmorphism) */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    }
+
+
+    /* Animación de entrada suave */
+    .fade-in-up {
+      animation: fadeInUp 0.5s ease-out forwards;
+    }
+
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+
+    /* Animación de vibración para error */
+    .shake {
+      animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+
+    @keyframes shake {
+      10%, 90% { transform: translate3d(-1px, 0, 0); }
+      20%, 80% { transform: translate3d(2px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+      40%, 60% { transform: translate3d(4px, 0, 0); }
+    }
+
+
+    /* Transiciones suaves en botones */
+    .btn-option {
+      transition: all 0.2s ease;
+    }
+    .btn-option:active {
+      transform: scale(0.98);
+    }
+
+
+    /* Ocultar scrollbar pero permitir scroll si es necesario */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent; 
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #888; 
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center p-4">
+
+
+  <!-- Contenedor Principal -->
+  <div class="glass-panel w-full max-w-3xl rounded-3xl p-6 md:p-8 relative overflow-hidden fade-in-up" id="app">
+    
+    <!-- Elementos decorativos de fondo -->
+    <div class="absolute -top-20 -right-20 w-64 h-64 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-30 animate-blob"></div>
+    <div class="absolute -bottom-20 -left-20 w-64 h-64 bg-blue-300 rounded-full mix-blend-multiply filter blur-xl opacity-30 animate-blob animation-delay-2000"></div>
+
+
+    <!-- Header -->
+    <header class="flex justify-between items-start mb-6 relative z-10 border-b border-gray-100 pb-4">
+      <div>
+        <h1 class="text-2xl md:text-3xl font-extrabold text-gray-800 tracking-tight">
+          Economic Sectors <span class="text-brand">Quiz</span>
+        </h1>
+        <p class="text-sm md:text-base text-gray-500 font-medium mt-1">GH 3.º ESO · Unit 2–3</p>
+      </div>
+      <div id="language-chip" class="hidden md:block px-4 py-1.5 bg-indigo-50 text-brand-dark rounded-full text-xs font-bold uppercase tracking-wider shadow-sm border border-indigo-100">
+        Language Selection
+      </div>
+    </header>
+
+
+    <main class="relative z-10 min-h-[400px]">
+      
+      <!-- PANTALLA 1: SELECCIÓN DE IDIOMA -->
+      <section id="language-screen" class="flex flex-col items-center justify-center text-center h-full py-10 space-y-8">
+        <div class="bg-blue-100 p-4 rounded-full mb-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        
+        <h2 class="text-xl font-bold text-gray-700 max-w-lg mx-auto leading-relaxed" id="intro-text">
+          Choose your language to start the challenge.
+        </h2>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-md">
+          <button class="group relative flex items-center justify-center px-8 py-4 bg-white border-2 border-gray-200 text-gray-700 text-lg font-bold rounded-2xl hover:border-brand hover:bg-indigo-50 transition-all shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand" onclick="startGame('en')">
+            <span class="mr-2 text-2xl">🇬🇧</span> English
+            <div class="absolute inset-0 rounded-2xl border-2 border-transparent group-hover:border-brand opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          </button>
+          
+          <button class="group relative flex items-center justify-center px-8 py-4 bg-white border-2 border-gray-200 text-gray-700 text-lg font-bold rounded-2xl hover:border-brand hover:bg-indigo-50 transition-all shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand" onclick="startGame('es')">
+            <span class="mr-2 text-2xl">🇪🇸</span> Español
+            <div class="absolute inset-0 rounded-2xl border-2 border-transparent group-hover:border-brand opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          </button>
+        </div>
+      </section>
+
+
+      <!-- PANTALLA 2: JUEGO -->
+      <section id="game-screen" class="hidden flex flex-col h-full">
+        
+        <!-- HUD (Puntuación y Progreso) -->
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 bg-gray-50 p-3 rounded-xl border border-gray-100 shadow-inner">
+          <div class="flex gap-4 text-sm font-bold text-gray-600">
+            <span class="flex items-center gap-1 bg-white px-3 py-1 rounded-lg shadow-sm">
+              <span id="stat-question">1/42</span>
+            </span>
+            <span class="flex items-center gap-1 bg-white px-3 py-1 rounded-lg shadow-sm text-yellow-600">
+              <span id="stat-score">0</span> ⭐
+            </span>
+            <span class="flex items-center gap-1 bg-white px-3 py-1 rounded-lg shadow-sm text-orange-500 hidden sm:flex">
+              <span id="stat-streak">0</span> 🔥
+            </span>
+          </div>
+          
+          <div class="w-full sm:w-48 h-3 bg-gray-200 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-green-400 to-brand transition-all duration-500 ease-out" id="progress-bar" style="width: 0%"></div>
+          </div>
+        </div>
+
+
+        <!-- Tarjeta de Pregunta -->
+        <div id="question-card" class="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 mb-4 flex-grow relative overflow-hidden transition-all duration-300">
+          <div class="absolute top-0 left-0 w-1.5 h-full bg-brand"></div>
+          
+          <div class="mb-4">
+            <span id="topic-tag" class="inline-block px-3 py-1 rounded-full text-xs font-bold tracking-wider uppercase bg-indigo-100 text-indigo-700 mb-2">Topic</span>
+            <h3 class="text-xl sm:text-2xl font-bold text-gray-800 leading-snug" id="question-text">
+              Question text goes here...
+            </h3>
+          </div>
+
+
+          <!-- Opciones -->
+          <div id="options-container" class="space-y-3 mt-6">
+            <!-- Buttons injected by JS -->
+          </div>
+        </div>
+
+
+        <!-- Feedback Area -->
+        <div id="feedback" class="h-12 flex items-center justify-center font-bold text-lg transition-all duration-300 opacity-0 transform translate-y-4"></div>
+
+
+        <!-- Controles -->
+        <div class="flex justify-between items-center mt-auto pt-4 border-t border-gray-100">
+          <button id="restart-btn" class="text-gray-400 hover:text-red-500 font-semibold text-sm flex items-center gap-1 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Restart
+          </button>
+          
+          <button id="next-btn" class="hidden px-8 py-3 bg-brand hover:bg-brand-dark text-white rounded-xl font-bold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all flex items-center gap-2">
+            Next
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+            </svg>
+          </button>
+        </div>
+      </section>
+
+
+      <!-- PANTALLA 3: RESUMEN / FINAL -->
+      <section id="summary-screen" class="hidden flex flex-col items-center justify-center text-center py-10 fade-in-up">
+        <div class="w-24 h-24 bg-yellow-100 rounded-full flex items-center justify-center mb-6 shadow-inner">
+          <span class="text-5xl">🏆</span>
+        </div>
+        
+        <h2 class="text-3xl font-extrabold text-gray-800 mb-2">Quiz Completed!</h2>
+        <div id="final-summary-text" class="text-gray-600 mb-8 max-w-md"></div>
+        
+        <div class="grid grid-cols-2 gap-4 w-full max-w-sm mb-8">
+          <div class="bg-gray-50 p-4 rounded-2xl border border-gray-200">
+            <div class="text-sm text-gray-500 uppercase font-bold">Score</div>
+            <div id="final-score" class="text-3xl font-black text-brand">0</div>
+          </div>
+          <div class="bg-gray-50 p-4 rounded-2xl border border-gray-200">
+            <div class="text-sm text-gray-500 uppercase font-bold">Accuracy</div>
+            <div id="final-percent" class="text-3xl font-black text-green-500">0%</div>
+          </div>
+        </div>
+
+
+        <div id="badges-container" class="flex flex-wrap gap-2 justify-center mb-8"></div>
+
+
+        <button onclick="location.reload()" class="px-8 py-3 bg-brand hover:bg-brand-dark text-white rounded-xl font-bold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all">
+          Play Again
+        </button>
+      </section>
+
+
+    </main>
+  </div>
+
+
+  <script>
+    // --- ESTADO DEL JUEGO ---
+    const state = {
+      lang: 'en',
+      currentQuestionIndex: 0,
+      score: 0,
+      streak: 0,
+      correctCount: 0,
+      answersLocked: false,
+      gameQuestions: [] // Array para guardar las preguntas barajadas
+    };
+
+
+    // --- ELEMENTOS DOM ---
+    const dom = {
+      screens: {
+        lang: document.getElementById('language-screen'),
+        game: document.getElementById('game-screen'),
+        summary: document.getElementById('summary-screen')
+      },
+      hud: {
+        question: document.getElementById('stat-question'),
+        score: document.getElementById('stat-score'),
+        streak: document.getElementById('stat-streak'),
+        progress: document.getElementById('progress-bar')
+      },
+      card: {
+        wrapper: document.getElementById('question-card'),
+        topic: document.getElementById('topic-tag'),
+        text: document.getElementById('question-text'),
+        options: document.getElementById('options-container')
+      },
+      feedback: document.getElementById('feedback'),
+      btnNext: document.getElementById('next-btn'),
+      btnRestart: document.getElementById('restart-btn'),
+      chip: document.getElementById('language-chip'),
+      badges: document.getElementById('badges-container')
+    };
+
+
+    // --- DATOS (TEXTOS UI + PREGUNTAS) ---
+    const uiText = {
+      en: {
+        restart: "Restart",
+        next: "Next Question",
+        finish: "See Results",
+        questionXofY: (x, y) => `Question ${x} / ${y}`,
+        finalSummary: (points, total, correct) => `You finished with ${points} points.`,
+        topics: {
+          sectors: "Economic Sectors",
+          agriculture: "Agriculture",
+          livestock: "Livestock",
+          forestry: "Forestry",
+          fishing: "Fishing",
+          mining: "Mining",
+          energy: "Energy",
+          industry: "Industry"
+        }
+      },
+      es: {
+        restart: "Reiniciar",
+        next: "Siguiente",
+        finish: "Ver Resultados",
+        questionXofY: (x, y) => `Pregunta ${x} / ${y}`,
+        finalSummary: (points, total, correct) => `Has terminado con ${points} puntos.`,
+        topics: {
+          sectors: "Sectores Económicos",
+          agriculture: "Agricultura",
+          livestock: "Ganadería",
+          forestry: "Silvicultura",
+          fishing: "Pesca",
+          mining: "Minería",
+          energy: "Energía",
+          industry: "Industria"
+        }
+      }
+    };
+
+
+    // --- ARRAY DE PREGUNTAS (CORREGIDO Y CERRADO) ---
+    const questions = [
+      // 1 SECTORS
+      { id: 1, topic: "sectors", type: "mcq", text: { en: "Which sector includes services such as banking, tourism and education?", es: "¿Qué sector incluye servicios como la banca, el turismo y la educación?" }, options: { en: ["Primary sector", "Secondary sector", "Tertiary sector"], es: ["Sector primario", "Sector secundario", "Sector terciario"] }, correctIndex: 2 },
+      { id: 2, topic: "sectors", type: "mcq", text: { en: "Which activity belongs to the primary sector?", es: "¿Qué actividad pertenece al sector primario?" }, options: { en: ["Car manufacturing", "Wheat farming", "Designing software"], es: ["Fabricación de coches", "Cultivo de trigo", "Diseño de software"] }, correctIndex: 1 },
+      { id: 3, topic: "sectors", type: "mcq", text: { en: "In most developed countries, where is the majority of the workforce employed?", es: "En la mayoría de los países desarrollados, ¿en qué sector trabaja la mayor parte de la población activa?" }, options: { en: ["Primary sector", "Secondary sector", "Tertiary sector"], es: ["Sector primario", "Sector secundario", "Sector terciario"] }, correctIndex: 2 },
+      { id: 4, topic: "sectors", type: "tf", text: { en: "The quaternary sector is related to information and advanced technology.", es: "El sector cuaternario está relacionado con la información y la tecnología avanzada." }, correct: true },
+      { id: 5, topic: "sectors", type: "tf", text: { en: "Fishing and livestock farming are typical activities of the secondary sector.", es: "La pesca y la ganadería son actividades típicas del sector secundario." }, correct: false },
+      
+      // 2.1 AGRICULTURE
+      { id: 6, topic: "agriculture", type: "mcq", text: { en: "Shifting cultivation usually ends when ...", es: "El cultivo itinerante suele terminar cuando ..." }, options: { en: ["The land stops being productive", "There is too much irrigation", "The field is completely mechanised"], es: ["La tierra deja de ser productiva", "Hay demasiada irrigación", "La parcela está totalmente mecanizada"] }, correctIndex: 0 },
+      { id: 7, topic: "agriculture", type: "mcq", text: { en: "Which type of farming leaves land to rest (fallow) for one or two years?", es: "¿Qué tipo de agricultura deja la tierra en barbecho uno o dos años?" }, options: { en: ["Shifting cultivation", "Traditional agriculture", "Green Revolution farming"], es: ["Cultivo itinerante", "Agricultura tradicional", "Agricultura de la Revolución Verde"] }, correctIndex: 1 },
+      { id: 8, topic: "agriculture", type: "tf", text: { en: "Irrigated farming needs water to be provided by irrigation systems.", es: "La agricultura de regadío necesita que el agua se aporte mediante sistemas de riego." }, correct: true },
+      { id: 9, topic: "agriculture", type: "mcq", text: { en: "Monoculture farming means ...", es: "La agricultura de monocultivo significa ..." }, options: { en: ["Growing many different crops in the same field", "Producing a single crop in an area of land", "Relying only on organic fertiliser"], es: ["Cultivar muchos productos distintos en un mismo campo", "Producir un solo cultivo en una zona de tierra", "Depender únicamente del abono orgánico"] }, correctIndex: 1 },
+      { id: 10, topic: "agriculture", type: "mcq", text: { en: "Which of these is a negative consequence of the Green Revolution?", es: "¿Cuál de estos es un efecto negativo de la Revolución Verde?" }, options: { en: ["Soils and aquifers became polluted", "Rural areas lost all agricultural production", "Farmers stopped using machinery"], es: ["Se contaminaron suelos y acuíferos", "Las zonas rurales perdieron toda la producción agrícola", "Los agricultores dejaron de usar maquinaria"] }, correctIndex: 0 },
+      { id: 11, topic: "agriculture", type: "tf", text: { en: "Organic farming avoids the use of harmful chemical products.", es: "La agricultura ecológica evita el uso de productos químicos dañinos." }, correct: true },
+
+
+      // 2.2 LIVESTOCK
+      { id: 12, topic: "livestock", type: "mcq", text: { en: "Which of these animals is not typical livestock mentioned in the unit?", es: "¿Cuál de estos animales no es un tipo de ganado mencionado en la unidad?" }, options: { en: ["Cattle", "Sheep", "Dolphins"], es: ["Vacuno", "Ovejas", "Delfines"] }, correctIndex: 2 },
+      { id: 13, topic: "livestock", type: "mcq", text: { en: "Extensive livestock farming usually ...", es: "La ganadería extensiva normalmente ..." }, options: { en: ["Keeps animals inside stables with feed", "Lets animals graze on large areas of pastureland", "Uses only artificial light and air conditioning"], es: ["Mantiene al ganado estabulado con piensos", "Deja que el ganado paste en grandes superficies de pastos", "Usa solo luz artificial y aire acondicionado"] }, correctIndex: 1 },
+      { id: 14, topic: "livestock", type: "tf", text: { en: "In intensive livestock farming, animals are usually monitored by vets.", es: "En la ganadería intensiva, normalmente los animales están controlados por veterinarios." }, correct: true },
+      { id: 15, topic: "livestock", type: "mcq", text: { en: "Transhumant farming means that livestock ...", es: "La trashumancia ganadera significa que el ganado ..." }, options: { en: ["Is transported daily in trucks", "Migrates seasonally in search of pastures", "Lives permanently in industrial mega-farms"], es: ["Se transporta a diario en camiones", "Migra según la estación en busca de pastos", "Vive de forma permanente en macrogranjas industriales"] }, correctIndex: 1 },
+      { id: 16, topic: "livestock", type: "tf", text: { en: "Ecological livestock farming is a return to extensive farming with respect for animal welfare.", es: "La ganadería ecológica supone volver a la ganadería extensiva respetando el bienestar animal." }, correct: true },
+
+
+      // 2.3 FORESTRY
+      { id: 17, topic: "forestry", type: "mcq", text: { en: "Forestry mainly focuses on ...", es: "La silvicultura se centra principalmente en ..." }, options: { en: ["Producing services like tourism", "Managing forests to obtain wood and other products", "Building dams and bridges"], es: ["Producir servicios como el turismo", "Gestionar bosques para obtener madera y otros productos", "Construir presas y puentes"] }, correctIndex: 1 },
+      { id: 18, topic: "forestry", type: "tf", text: { en: "Modern forestry work is highly mechanised, especially in developed countries.", es: "El trabajo forestal moderno está muy mecanizado, sobre todo en los países desarrollados." }, correct: true },
+
+
+      // 2.4 FISHING
+      { id: 19, topic: "fishing", type: "mcq", text: { en: "Industrial fishing often uses ...", es: "La pesca industrial suele utilizar ..." }, options: { en: ["Small rowing boats without technology", "Large ships equipped with sonar and radar", "Only traditional fishing rods"], es: ["Pequeñas barcas de remo sin tecnología", "Grandes barcos equipados con sonar y radar", "Solo cañas de pescar tradicionales"] }, correctIndex: 1 },
+      { id: 20, topic: "fishing", type: "mcq", text: { en: "Aquaculture involves ...", es: "La acuicultura consiste en ..." }, options: { en: ["Capturing wild fish in the open ocean", "Raising fish, crustaceans and molluscs in captivity", "Hunting whales and dolphins"], es: ["Capturar peces salvajes en mar abierto", "Criar peces, crustáceos y moluscos en cautividad", "Cazar ballenas y delfines"] }, correctIndex: 1 },
+      { id: 21, topic: "fishing", type: "tf", text: { en: "Shellfish harvesting takes place along the coast.", es: "El marisqueo se realiza a lo largo de la costa." }, correct: true },
+
+
+      // 3.1 MINING
+      { id: 22, topic: "mining", type: "mcq", text: { en: "Energy minerals are mainly used to ...", es: "Los minerales energéticos se utilizan principalmente para ..." }, options: { en: ["Decorate buildings", "Produce fuel or electricity", "Make food products"], es: ["Decorar edificios", "Producir combustible o electricidad", "Elaborar productos alimentarios"] }, correctIndex: 1 },
+      { id: 23, topic: "mining", type: "mcq", text: { en: "Opencast mining is used when ...", es: "La minería a cielo abierto se utiliza cuando ..." }, options: { en: ["Minerals are located near the surface", "Minerals are very deep underground", "Minerals are only under the sea"], es: ["Los minerales están cerca de la superficie", "Los minerales se encuentran muy profundos", "Los minerales se sitúan solo bajo el mar"] }, correctIndex: 0 },
+      { id: 24, topic: "mining", type: "tf", text: { en: "Drilling rigs are used to extract oil and gas from the subsurface.", es: "Las torres de perforación se utilizan para extraer petróleo y gas del subsuelo." }, correct: true },
+      { id: 25, topic: "mining", type: "tf", text: { en: "Fracking is an extraction technique that uses pressurised fluids to fracture rocks containing gas and oil.", es: "El fracking es una técnica de extracción que utiliza fluidos a presión para fracturar rocas con gas y petróleo." }, correct: true },
+
+
+      // 3.3 ENERGY
+      { id: 26, topic: "energy", type: "mcq", text: { en: "Which of these is a renewable energy source?", es: "¿Cuál de estas es una fuente de energía renovable?" }, options: { en: ["Coal", "Oil", "Wind"], es: ["Carbón", "Petróleo", "Viento"] }, correctIndex: 2 },
+      { id: 27, topic: "energy", type: "mcq", text: { en: "Hydroelectric power stations generate electricity using ...", es: "Las centrales hidroeléctricas generan electricidad utilizando ..." }, options: { en: ["The burning of fossil fuels", "The power of falling water", "Only nuclear reactions"], es: ["La quema de combustibles fósiles", "La fuerza del agua al caer", "Solo reacciones nucleares"] }, correctIndex: 1 },
+      { id: 28, topic: "energy", type: "tf", text: { en: "Solar-thermal and photovoltaic energy come from the Sun's radiation.", es: "La energía solar térmica y fotovoltaica procede de la radiación del Sol." }, correct: true },
+      { id: 29, topic: "energy", type: "tf", text: { en: "Wind energy is very easy to manage because wind is always constant.", es: "La energía eólica es muy fácil de gestionar porque el viento es siempre constante." }, correct: false },
+      { id: 30, topic: "energy", type: "mcq", text: { en: "Bioenergy is produced from ...", es: "La bioenergía se produce a partir de ..." }, options: { en: ["Radioactive elements", "Organic waste (biomass)", "Sea water"], es: ["Elementos radiactivos", "Residuos orgánicos (biomasa)", "Agua de mar"] }, correctIndex: 1 },
+      { id: 31, topic: "energy", type: "mcq", text: { en: "Nuclear power stations produce electricity through ...", es: "Las centrales nucleares producen electricidad mediante ..." }, options: { en: ["Nuclear fission", "Nuclear fusion in the atmosphere", "The movement of tides"], es: ["La fisión nuclear", "La fusión nuclear en la atmósfera", "El movimiento de las mareas"] }, correctIndex: 0 },
+
+
+      // 3.4 INDUSTRY
+      { id: 32, topic: "industry", type: "mcq", text: { en: "Heavy industries mainly produce ...", es: "Las industrias pesadas producen principalmente ..." }, options: { en: ["Semi-finished goods for other industries", "Finished food products", "Services for tourists"], es: ["Bienes semielaborados para otras industrias", "Productos alimentarios terminados", "Servicios para turistas"] }, correctIndex: 0 },
+      { id: 33, topic: "industry", type: "mcq", text: { en: "Which industry manufactures machinery and goods for other industries?", es: "¿Qué tipo de industria fabrica maquinaria y bienes para otras industrias?" }, options: { en: ["Heavy industry", "Capital goods industry", "Light industry"], es: ["Industria pesada", "Industria de bienes de equipo", "Industria ligera"] }, correctIndex: 1 },
+      { id: 34, topic: "industry", type: "mcq", text: { en: "Light, or consumer goods, industries mainly make ...", es: "La industria ligera o de bienes de consumo fabrica sobre todo ..." }, options: { en: ["Products for final consumers", "Oil and coal", "Only construction materials"], es: ["Productos para consumidores finales", "Petróleo y carbón", "Solo materiales de construcción"] }, correctIndex: 0 },
+      { id: 35, topic: "industry", type: "tf", text: { en: "Location factors include elements such as raw materials, transport and labour.", es: "Los factores de localización incluyen elementos como materias primas, transporte y mano de obra." }, correct: true },
+      { id: 36, topic: "industry", type: "mcq", text: { en: "Industrial offshoring happens when ...", es: "La deslocalización industrial se produce cuando ..." }, options: { en: ["An industry moves to another country to reduce costs", "A factory closes forever", "Workers go on holiday abroad"], es: ["Una industria se traslada a otro país para reducir costes", "Una fábrica cierra para siempre", "Los trabajadores se van de vacaciones al extranjero"] }, correctIndex: 0 },
+      { id: 37, topic: "industry", type: "tf", text: { en: "In many developed countries, automation has reduced the amount of labour needed in industry.", es: "En muchos países desarrollados, la automatización ha reducido la mano de obra necesaria en la industria." }, correct: true },
+      { id: 38, topic: "industry", type: "mcq", text: { en: "Emerging industrial countries usually have ...", es: "Los países industriales emergentes suelen tener ..." }, options: { en: ["Very expensive labour and few raw materials", "Plentiful cheap labour and sometimes advanced technology", "No offshored industries at all"], es: ["Mano de obra muy cara y pocas materias primas", "Abundante mano de obra barata y a veces tecnología avanzada", "Ninguna industria deslocalizada"] }, correctIndex: 1 },
+      { id: 39, topic: "industry", type: "mcq", text: { en: "Industrial estates are designed mainly to ...", es: "Los polígonos industriales están pensados principalmente para ..." }, options: { en: ["Mix factories and houses in the same streets", "Separate industrial activity from residential areas", "Create tourist resorts near the sea"], es: ["Mezclar fábricas y viviendas en las mismas calles", "Separar la actividad industrial de las zonas residenciales", "Crear complejos turísticos junto al mar"] }, correctIndex: 1 },
+
+
+      // REVIEW
+      { id: 40, topic: "sectors", type: "tf", text: { en: "The proportion of workers in each sector is an indication of a country's level of development.", es: "La proporción de trabajadores en cada sector indica el nivel de desarrollo de un país." }, correct: true },
+      { id: 41, topic: "agriculture", type: "mcq", text: { en: "In less economically developed countries, farm work is often done with ...", es: "En los países menos desarrollados, el trabajo agrícola suele hacerse con ..." }, options: { en: ["Robots and drones", "Ploughs pulled by animals and manure as fertiliser", "Only chemical fertilisers and large tractors"], es: ["Robots y drones", "Arados tirados por animales y estiércol como abono", "Solo fertilizantes químicos y grandes tractores"] }, correctIndex: 1 },
+      { id: 42, topic: "energy", type: "tf", text: { en: "Fossil fuels like coal and oil are non-renewable sources of energy.", es: "Los combustibles fósiles como el carbón y el petróleo son fuentes de energía no renovables." }, correct: true }
+    ];
+
+
+    // --- FUNCIONES DEL JUEGO ---
+
+
+    // Función auxiliar para mezclar array (Algoritmo Fisher-Yates)
+    function shuffleArray(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+
+    function startGame(lang) {
+      state.lang = lang;
+      state.currentQuestionIndex = 0;
+      state.score = 0;
+      state.streak = 0;
+      state.correctCount = 0;
+      state.answersLocked = false;
+
+
+      // MEZCLAR PREGUNTAS AL INICIO
+      // Creamos una copia del array original y la barajamos
+      state.gameQuestions = shuffleArray([...questions]);
+      
+      // UI Text updates
+      const t = uiText[state.lang];
+      dom.btnNext.innerHTML = `${t.next} <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>`;
+      dom.btnRestart.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg> ${t.restart}`;
+      dom.chip.innerText = lang === 'en' ? "Language: English" : "Idioma: Español";
+
+
+      // Animaciones de transición
+      dom.screens.lang.classList.add('hidden');
+      dom.screens.game.classList.remove('hidden');
+      dom.screens.game.classList.add('fade-in-up');
+      
+      loadQuestion();
+      updateHud();
+    }
+
+
+    function loadQuestion() {
+      state.answersLocked = false;
+      // Usamos el array barajado 'gameQuestions' en lugar del original
+      const q = state.gameQuestions[state.currentQuestionIndex];
+      const t = uiText[state.lang];
+
+
+      // Reset UI
+      dom.card.wrapper.className = "bg-white rounded-2xl shadow-lg border border-gray-100 p-6 mb-4 flex-grow relative overflow-hidden transition-all duration-300 fade-in-up";
+      dom.feedback.innerHTML = "";
+      dom.feedback.classList.add('opacity-0', 'translate-y-4');
+      dom.btnNext.classList.add('hidden');
+      
+      // Comprobar si es la última pregunta usando el array barajado
+      dom.btnNext.innerHTML = (state.currentQuestionIndex === state.gameQuestions.length - 1) 
+        ? `${t.finish} <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-1" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg>`
+        : `${t.next} <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-1" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>`;
+
+
+      // Texto de la pregunta
+      dom.card.topic.innerText = t.topics[q.topic];
+      dom.card.text.innerText = q.text[state.lang];
+
+
+      // Generar botones
+      dom.card.options.innerHTML = "";
+
+
+      if (q.type === 'mcq') {
+        q.options[state.lang].forEach((opt, idx) => {
+          const btn = createOptionButton(opt, () => checkAnswer(idx));
+          dom.card.options.appendChild(btn);
+        });
+      } else {
+        const trueText = state.lang === 'en' ? "True" : "Verdadero";
+        const falseText = state.lang === 'en' ? "False" : "Falso";
+        
+        dom.card.options.appendChild(createOptionButton(trueText, () => checkAnswer(true)));
+        dom.card.options.appendChild(createOptionButton(falseText, () => checkAnswer(false)));
+      }
+
+
+      updateHud();
+    }
+
+
+    function createOptionButton(text, onClick) {
+      const btn = document.createElement('button');
+      btn.className = "w-full text-left p-4 rounded-xl border border-gray-200 bg-gray-50 hover:bg-white hover:border-brand hover:shadow-md hover:text-brand-dark transition-all duration-200 font-semibold text-gray-700 btn-option";
+      btn.innerText = text;
+      btn.onclick = onClick;
+      return btn;
+    }
+
+
+    function checkAnswer(userChoice) {
+      if (state.answersLocked) return;
+      state.answersLocked = true;
+
+
+      // Usar pregunta actual del array barajado
+      const q = state.gameQuestions[state.currentQuestionIndex];
+      let isCorrect = false;
+
+
+      if (q.type === 'mcq') {
+        isCorrect = (userChoice === q.correctIndex);
+      } else {
+        isCorrect = (userChoice === q.correct);
+      }
+
+
+      const buttons = dom.card.options.querySelectorAll('button');
+      
+      if (isCorrect) {
+        // --- ACIERTO ---
+        handleCorrect(buttons, userChoice, q);
+      } else {
+        // --- FALLO ---
+        handleIncorrect(buttons, userChoice, q);
+      }
+
+
+      dom.btnNext.classList.remove('hidden');
+    }
+
+
+    function handleCorrect(buttons, userChoice, q) {
+      state.score += 10 + (state.streak * 2); // Bonus por racha
+      state.streak++;
+      state.correctCount++;
+      
+      // Highlight button
+      const correctBtn = (q.type === 'mcq') ? buttons[q.correctIndex] : buttons[q.correct ? 0 : 1];
+      correctBtn.classList.remove('bg-gray-50', 'border-gray-200');
+      correctBtn.classList.add('bg-green-100', 'border-green-500', 'text-green-800');
+      
+      // Feedback UI
+      const msgs = state.lang === 'en' 
+        ? ["Excellent!", "Well done!", "Correct!", "Great job!"] 
+        : ["¡Excelente!", "¡Muy bien!", "¡Correcto!", "¡Buen trabajo!"];
+      const randomMsg = msgs[Math.floor(Math.random() * msgs.length)];
+      
+      dom.feedback.innerText = `✨ ${randomMsg} (+${10 + ((state.streak-1)*2)})`;
+      dom.feedback.className = "h-12 flex items-center justify-center font-bold text-lg transition-all duration-300 transform translate-y-0 opacity-100 text-green-600";
+
+
+      // Confetti Effect!
+      triggerConfetti();
+
+
+      // HUD Update
+      updateHud();
+    }
+
+
+    function handleIncorrect(buttons, userChoice, q) {
+      state.streak = 0;
+      
+      // Identificar botones
+      let correctBtn, wrongBtn;
+      
+      if (q.type === 'mcq') {
+        wrongBtn = buttons[userChoice];
+        correctBtn = buttons[q.correctIndex];
+      } else {
+        // tf: index 0 is True, 1 is False
+        wrongBtn = buttons[userChoice === true ? 0 : 1];
+        correctBtn = buttons[q.correct === true ? 0 : 1];
+      }
+
+
+      // Estilos
+      wrongBtn.classList.remove('bg-gray-50', 'border-gray-200');
+      wrongBtn.classList.add('bg-red-100', 'border-red-500', 'text-red-800');
+      
+      correctBtn.classList.remove('bg-gray-50', 'border-gray-200');
+      correctBtn.classList.add('bg-green-50', 'border-green-300', 'text-green-700', 'ring-2', 'ring-green-100');
+
+
+      // Animación Shake
+      dom.card.wrapper.classList.add('shake');
+      setTimeout(() => dom.card.wrapper.classList.remove('shake'), 500);
+
+
+      // Feedback
+      const msg = state.lang === 'en' ? "Oops, not quite." : "Vaya, casi...";
+      dom.feedback.innerText = `❌ ${msg}`;
+      dom.feedback.className = "h-12 flex items-center justify-center font-bold text-lg transition-all duration-300 transform translate-y-0 opacity-100 text-red-500";
+
+
+      updateHud();
+    }
+
+
+    function triggerConfetti() {
+      const duration = 1000;
+      const animationEnd = Date.now() + duration;
+      const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+
+      const randomInRange = (min, max) => Math.random() * (max - min) + min;
+
+
+      const interval = setInterval(function() {
+        const timeLeft = animationEnd - Date.now();
+
+
+        if (timeLeft <= 0) {
+          return clearInterval(interval);
+        }
+
+
+        const particleCount = 20 * (timeLeft / duration);
+        confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+        confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+      }, 250);
+    }
+
+
+    function updateHud() {
+      const t = uiText[state.lang];
+      // Actualizar referencias a gameQuestions.length
+      const totalQ = state.gameQuestions.length || questions.length;
+      
+      dom.hud.question.innerText = t.questionXofY(state.currentQuestionIndex + 1, totalQ);
+      dom.hud.score.innerText = state.score;
+      dom.hud.streak.innerText = state.streak;
+      
+      const pct = ((state.currentQuestionIndex) / totalQ) * 100;
+      dom.hud.progress.style.width = `${pct}%`;
+    }
+
+
+    function showSummary() {
+      dom.screens.game.classList.add('hidden');
+      dom.screens.summary.classList.remove('hidden');
+      
+      const t = uiText[state.lang];
+      const totalQ = state.gameQuestions.length;
+      const accuracy = Math.round((state.correctCount / totalQ) * 100);
+      
+      document.getElementById('final-summary-text').innerText = 
+        (state.lang === 'en') 
+        ? `You answered ${state.correctCount} questions correctly out of ${totalQ}.`
+        : `Has respondido correctamente ${state.correctCount} preguntas de un total de ${totalQ}.`;
+        
+      document.getElementById('final-score').innerText = state.score;
+      document.getElementById('final-percent').innerText = `${accuracy}%`;
+
+
+      // Generar medallas
+      const badges = [];
+      if (state.score > 0) badges.push(state.lang === 'en' ? "🏁 First Steps" : "🏁 Primeros Pasos");
+      if (state.score > 200) badges.push(state.lang === 'en' ? "🔥 On Fire" : "🔥 En Racha");
+      if (accuracy > 80) badges.push(state.lang === 'en' ? "🧠 Expert" : "🧠 Experto");
+      if (accuracy === 100) badges.push(state.lang === 'en' ? "🏆 Legend" : "🏆 Leyenda");
+
+
+      dom.badges.innerHTML = badges.map(b => 
+        `<span class="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-xs font-bold border border-yellow-200">${b}</span>`
+      ).join('');
+      
+      // Lanzar mucho confeti al final
+      confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+    }
+
+
+    // --- EVENT LISTENERS ---
+
+
+    dom.btnNext.onclick = () => {
+      // Usar referencia al array barajado
+      if (state.currentQuestionIndex < state.gameQuestions.length - 1) {
+        state.currentQuestionIndex++;
+        loadQuestion();
+      } else {
+        showSummary();
+      }
+    };
+
+
+    dom.btnRestart.onclick = () => {
+      // Simple reload
+      location.reload();
+    };
+
+
+  </script>
+</body>
+</html>
